@@ -37,7 +37,7 @@ The agent runs a multi-step reasoning loop:
 | API layer | FastAPI |
 | User interface | Telegram bot |
 
-Everything runs locally. Zero cloud cost.
+Everything runs locally.
 
 ---
 
