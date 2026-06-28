@@ -1,28 +1,27 @@
 # Claim Verdict Engine
-
+ 
 An agentic AI system that takes a text claim, researches it using live web search, and returns a structured verdict — **True**, **False**, or **Uncertain** — with sources and reasoning.
-
+ 
 Built as a portfolio project targeting Agentic AI Engineer roles.
-
+ 
 ---
 
 ## How it works
-
+ 
 A user sends a claim to a Telegram bot. The agent researches it autonomously and replies with a verdict, confidence score, and reasoning chain.
-
+ 
 ```
 Telegram message → FastAPI → LangGraph agent → verdict → Telegram reply
 ```
 
 The agent runs a multi-step reasoning loop:
-
+ 
 1. **Planner** — decomposes the claim into 2-3 targeted search queries (Groq/LLaMA-3.3-70b)
 2. **Search** — runs each query against the live web (Tavily)
 3. **RAG retrieval** — embeds results into a local vector store and retrieves the top-5 most relevant chunks (Chroma + all-MiniLM-L6-v2)
 4. **Reasoner** — synthesizes evidence into a structured verdict with confidence score (Groq/LLaMA-3.3-70b)
 5. **Router** — if confidence is below 0.7 and iterations < 3, loops back to search for more evidence
 6. **Verdict** — exits the loop and logs the result to SQLite
-
 ---
 
 ## Tech stack
@@ -36,7 +35,7 @@ The agent runs a multi-step reasoning loop:
 | Logging | SQLite |
 | API layer | FastAPI |
 | User interface | Telegram bot |
-
+ 
 Everything runs locally.
 
 ---
@@ -140,3 +139,19 @@ Tavily returns up to 15 results per run. Passing all of them to the LLM is noisy
 
 **Why SQLite?**
 Lightweight, local, zero setup. The reasoning trace table provides full observability into how the agent reached its verdict — essential for debugging overconfidence and prompt tuning.
+
+---
+
+## Alternative implementation
+ 
+The `no-framework` branch contains a reimplementation of the same agent without LangGraph or any agent orchestration library. It uses:
+ 
+- **Raw Groq SDK** (`groq` Python package) instead of LangChain/LangGraph wrappers
+- **Direct HTTP search calls** with `requests` instead of a search client library
+- **A manual `while` loop** with an explicit iteration guard instead of a graph with conditional edges
+- **Node-level error handling** with try/except blocks — something LangGraph abstracts away
+The core agent logic collapses to ~30 lines. The exercise makes clear exactly what LangGraph provides: state merging, conditional routing, node-level failure isolation, and checkpointing.
+ 
+```bash
+git checkout no-framework
+```
