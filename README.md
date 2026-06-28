@@ -140,3 +140,17 @@ Tavily returns up to 15 results per run. Passing all of them to the LLM is noisy
 
 **Why SQLite?**
 Lightweight, local, zero setup. The reasoning trace table provides full observability into how the agent reached its verdict — essential for debugging overconfidence and prompt tuning.
+
+## Alternative implementation
+ 
+The `no-framework` branch contains a reimplementation of the same agent without LangGraph or any agent orchestration library. It uses:
+ 
+- **Raw Groq SDK** (`groq` Python package) instead of LangChain/LangGraph wrappers
+- **Direct HTTP search calls** with `requests` instead of a search client library
+- **A manual `while` loop** with an explicit iteration guard instead of a graph with conditional edges
+- **Node-level error handling** with try/except blocks — something LangGraph abstracts away
+The core agent logic collapses to ~30 lines. The exercise makes clear exactly what LangGraph provides: state merging, conditional routing, node-level failure isolation, and checkpointing.
+ 
+```bash
+git checkout no-framework
+```
